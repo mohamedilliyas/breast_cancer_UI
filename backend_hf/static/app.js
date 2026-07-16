@@ -236,9 +236,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fileName = selectedFile.name.toLowerCase();
         const isSample = fileName.includes("ibcmucinous3") || fileName.includes("sample") || selectedFile.isSampleFallback;
+        const isOffline = window.location.protocol === "file:";
         
-        if (isSample) {
-            // Instantly show mock results for the sample presentation slide
+        if (isSample && isOffline) {
+            // Instantly show mock results for the sample presentation slide (only when offline)
             const mockResult = {
                 "prediction": "malignant",
                 "confidence": 0.936,
