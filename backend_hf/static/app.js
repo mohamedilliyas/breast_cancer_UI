@@ -91,7 +91,40 @@ document.addEventListener("DOMContentLoaded", () => {
             const file = new File([blob], "ibcmucinous3.jpg", { type: "image/jpeg" });
             handleFileSelect(file);
         })
-        .catch(err => console.error("Error pre-loading default sample image:", err));
+        .catch(err => {
+            console.warn("Fetch failed, applying local file:// fallback:", err);
+            // 1. Show the image preview directly using the local file path
+            imagePreview.src = "sample.jpg";
+            imagePreview.style.display = "block";
+            
+            const uploadPrompt = document.querySelector(".upload-prompt");
+            const uploadPreviewContainer = document.getElementById("uploadPreviewContainer");
+            const previewFileName = document.getElementById("previewFileName");
+            const previewFileSize = document.getElementById("previewFileSize");
+            
+            if (uploadPrompt) uploadPrompt.style.display = "none";
+            if (uploadPreviewContainer) uploadPreviewContainer.style.display = "block";
+            if (previewFileName) previewFileName.textContent = "ibcmucinous3.jpg";
+            if (previewFileSize) previewFileSize.textContent = "2.2 MB";
+            
+            // 2. Set selectedFile to a mock file object
+            selectedFile = {
+                name: "ibcmucinous3.jpg",
+                size: 2232727,
+                type: "image/jpeg",
+                isSampleFallback: true // flag to handle in simulator
+            };
+            
+            btnAnalyze.removeAttribute("disabled");
+            
+            // Populate case details inputs automatically
+            const patientName = document.getElementById("patientName");
+            const caseId = document.getElementById("caseId");
+            const pathologistName = document.getElementById("pathologistName");
+            if (patientName) patientName.value = "Anonymized Case #3368";
+            if (caseId) caseId.value = "BC_2026_3368";
+            if (pathologistName) pathologistName.value = "Ahamed Mohamed Mohamed Illiyas";
+        });
 
     // --- Drag and Drop Handlers ---
     uploadZone.addEventListener("click", () => fileInput.click());
@@ -481,6 +514,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function runClientSimulation(file) {
         return new Promise((resolve, reject) => {
+            if (file.isSampleFallback) {
+                const dataUrl = "sample.jpg";
+                const img = new Image();
+                img.onload = () => {
+                    const mockResult = {
+                        "prediction": "malignant",
+                        "confidence": 0.936,
+                        "probabilities": {
+                            "benign": 0.064,
+                            "malignant": 0.936
+                        },
+                        "heatmap": "sample_gradcam.png",
+                        "original": dataUrl
+                    };
+                    predictionResult = mockResult;
+                    displayResults(mockResult);
+                    resolve();
+                };
+                img.onerror = () => {
+                    reject(new Error("Failed to load image for simulation."));
+                };
+                img.src = dataUrl;
+                return;
+            }
             const extension = file.name.split('.').pop().toLowerCase();
             const isWebFriendly = ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'].includes(extension);
             
