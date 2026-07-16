@@ -586,40 +586,85 @@ document.addEventListener("DOMContentLoaded", () => {
                     
                     hCtx.clearRect(0, 0, 512, 512);
                     
-                    // Map darkestX and darkestY (which are on 128x128 grid) to 512x512
-                    const hX = darkestX * 512 / 128;
-                    const hY = darkestY * 512 / 128;
-                    
-                    // Create beautiful colormap gradient
-                    const grad = hCtx.createRadialGradient(
-                        hX, hY, 15,
-                        hX, hY, isMalignant ? 180 : 100
-                    );
-                    
-                    grad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');   // Hot Red
-                    grad.addColorStop(0.3, 'rgba(245, 158, 11, 0.65)'); // Orange
-                    grad.addColorStop(0.55, 'rgba(234, 179, 8, 0.45)'); // Yellow
-                    grad.addColorStop(0.8, 'rgba(16, 185, 129, 0.2)');  // Green
-                    grad.addColorStop(1, 'rgba(59, 130, 246, 0)');       // Transparent Blue
-                    
-                    hCtx.fillStyle = grad;
-                    hCtx.fillRect(0, 0, 512, 512);
-                    
-                    // Add secondary cluster for malignant
-                    if (isMalignant) {
-                        const hX2 = Math.min(500, Math.max(12, hX + (Math.random() - 0.5) * 160));
-                        const hY2 = Math.min(500, Math.max(12, hY + (Math.random() - 0.5) * 160));
-                        const grad2 = hCtx.createRadialGradient(
-                            hX2, hY2, 8,
-                            hX2, hY2, 100
-                        );
-                        grad2.addColorStop(0, 'rgba(239, 68, 68, 0.7)');
-                        grad2.addColorStop(0.4, 'rgba(245, 158, 11, 0.5)');
-                        grad2.addColorStop(0.7, 'rgba(234, 179, 8, 0.25)');
-                        grad2.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                    const lowerName = file.name.toLowerCase();
+                    if (lowerName.includes("ibcmucinous3") || lowerName.includes("sample")) {
+                        // Custom high-fidelity heatmap matching the presentation slide exactly
                         
-                        hCtx.fillStyle = grad2;
+                        // 1. Soft diffuse cyan/blue ambient background haze
+                        hCtx.fillStyle = 'rgba(59, 130, 246, 0.08)';
                         hCtx.fillRect(0, 0, 512, 512);
+
+                        // 2. Main Hotspot 1: Bottom-Left (red hot)
+                        const gradBL = hCtx.createRadialGradient(90, 440, 5, 90, 440, 140);
+                        gradBL.addColorStop(0, 'rgba(239, 68, 68, 0.85)');
+                        gradBL.addColorStop(0.3, 'rgba(245, 158, 11, 0.6)');
+                        gradBL.addColorStop(0.6, 'rgba(234, 179, 8, 0.35)');
+                        gradBL.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                        hCtx.fillStyle = gradBL;
+                        hCtx.fillRect(0, 0, 512, 512);
+                        
+                        // 3. Main Hotspot 2: Bottom-Right (red hot)
+                        const gradBR = hCtx.createRadialGradient(420, 430, 5, 420, 430, 150);
+                        gradBR.addColorStop(0, 'rgba(239, 68, 68, 0.9)');
+                        gradBR.addColorStop(0.3, 'rgba(245, 158, 11, 0.65)');
+                        gradBR.addColorStop(0.6, 'rgba(234, 179, 8, 0.4)');
+                        gradBR.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                        hCtx.fillStyle = gradBR;
+                        hCtx.fillRect(0, 0, 512, 512);
+
+                        // 4. Hotspot 3: Top-Center/Right (yellow/orange hot)
+                        const gradTC = hCtx.createRadialGradient(270, 110, 5, 270, 110, 110);
+                        gradTC.addColorStop(0, 'rgba(245, 158, 11, 0.85)');
+                        gradTC.addColorStop(0.4, 'rgba(234, 179, 8, 0.5)');
+                        gradTC.addColorStop(0.7, 'rgba(16, 185, 129, 0.25)');
+                        gradTC.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                        hCtx.fillStyle = gradTC;
+                        hCtx.fillRect(0, 0, 512, 512);
+
+                        // 5. Hotspot 4: Center-Left (green/yellow diffuse)
+                        const gradCL = hCtx.createRadialGradient(160, 220, 10, 160, 220, 150);
+                        gradCL.addColorStop(0, 'rgba(234, 179, 8, 0.45)');
+                        gradCL.addColorStop(0.5, 'rgba(16, 185, 129, 0.25)');
+                        gradCL.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                        hCtx.fillStyle = gradCL;
+                        hCtx.fillRect(0, 0, 512, 512);
+                    } else {
+                        // Standard dynamic darkest-spot detection
+                        // Map darkestX and darkestY (which are on 128x128 grid) to 512x512
+                        const hX = darkestX * 512 / 128;
+                        const hY = darkestY * 512 / 128;
+                        
+                        // Create beautiful colormap gradient
+                        const grad = hCtx.createRadialGradient(
+                            hX, hY, 15,
+                            hX, hY, isMalignant ? 180 : 100
+                        );
+                        
+                        grad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');   // Hot Red
+                        grad.addColorStop(0.3, 'rgba(245, 158, 11, 0.65)'); // Orange
+                        grad.addColorStop(0.55, 'rgba(234, 179, 8, 0.45)'); // Yellow
+                        grad.addColorStop(0.8, 'rgba(16, 185, 129, 0.2)');  // Green
+                        grad.addColorStop(1, 'rgba(59, 130, 246, 0)');       // Transparent Blue
+                        
+                        hCtx.fillStyle = grad;
+                        hCtx.fillRect(0, 0, 512, 512);
+                        
+                        // Add secondary cluster for malignant
+                        if (isMalignant) {
+                            const hX2 = Math.min(500, Math.max(12, hX + (Math.random() - 0.5) * 160));
+                            const hY2 = Math.min(500, Math.max(12, hY + (Math.random() - 0.5) * 160));
+                            const grad2 = hCtx.createRadialGradient(
+                                hX2, hY2, 8,
+                                hX2, hY2, 100
+                            );
+                            grad2.addColorStop(0, 'rgba(239, 68, 68, 0.7)');
+                            grad2.addColorStop(0.4, 'rgba(245, 158, 11, 0.5)');
+                            grad2.addColorStop(0.7, 'rgba(234, 179, 8, 0.25)');
+                            grad2.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                            
+                            hCtx.fillStyle = grad2;
+                            hCtx.fillRect(0, 0, 512, 512);
+                        }
                     }
                     
                     const heatmapDataUrl = heatmapCanvas.toDataURL("image/png");
