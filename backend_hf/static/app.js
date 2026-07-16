@@ -579,7 +579,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Create an offscreen image to analyze pixels
                 const img = new Image();
                 img.onload = () => {
-                    const lowerName = file.name.toLowerCase();
                     if (lowerName.includes("ibcmucinous3") || lowerName.includes("sample")) {
                         const mockResult = {
                             "prediction": "malignant",
