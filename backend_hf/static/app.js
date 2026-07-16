@@ -243,6 +243,11 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("file", selectedFile);
 
         try {
+            // If running locally via file:// protocol, immediately jump to simulation to prevent browser timeouts
+            if (window.location.protocol === "file:") {
+                throw new Error("Local offline mode");
+            }
+
             const response = await fetch("/predict", {
                 method: "POST",
                 body: formData
