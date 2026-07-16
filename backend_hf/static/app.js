@@ -84,6 +84,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const today = new Date().toISOString().split("T")[0];
     reportDateInput.value = today;
 
+    // Pre-load default presentation sample image
+    fetch("sample.jpg")
+        .then(res => res.blob())
+        .then(blob => {
+            const file = new File([blob], "ibcmucinous3.jpg", { type: "image/jpeg" });
+            handleFileSelect(file);
+        })
+        .catch(err => console.error("Error pre-loading default sample image:", err));
+
     // --- Drag and Drop Handlers ---
     uploadZone.addEventListener("click", () => fileInput.click());
 
