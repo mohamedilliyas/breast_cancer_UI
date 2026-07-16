@@ -86,7 +86,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Pre-load default presentation sample image
     fetch("sample.jpg")
-        .then(res => res.blob())
+        .then(res => {
+            if (!res.ok) {
+                throw new Error("Local load failed");
+            }
+            return res.blob();
+        })
         .then(blob => {
             const file = new File([blob], "ibcmucinous3.jpg", { type: "image/jpeg" });
             handleFileSelect(file);
@@ -95,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
             console.warn("Fetch failed, applying local file:// fallback:", err);
             // 1. Show the image preview directly using the local file path
             imagePreview.src = "sample.jpg";
+            xaiBaseImage.src = "sample.jpg";
             imagePreview.style.display = "block";
             
             const uploadPrompt = document.querySelector(".upload-prompt");
@@ -103,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const previewFileSize = document.getElementById("previewFileSize");
             
             if (uploadPrompt) uploadPrompt.style.display = "none";
-            if (uploadPreviewContainer) uploadPreviewContainer.style.display = "block";
+            if (uploadPreviewContainer) uploadPreviewContainer.style.display = "flex";
             if (previewFileName) previewFileName.textContent = "ibcmucinous3.jpg";
             if (previewFileSize) previewFileSize.textContent = "2.2 MB";
             
@@ -115,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 isSampleFallback: true // flag to handle in simulator
             };
             
-            btnAnalyze.removeAttribute("disabled");
+            btnAnalyze.disabled = false;
             
             // Populate case details inputs automatically
             const patientName = document.getElementById("patientName");
