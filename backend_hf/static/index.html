@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BreastPath AI - Diagnostic & Explainable AI Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Top Navigation -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                </div>
+                <div class="brand-text">
+                    <h1>BreastPath <span class="accent-text">AI</span></h1>
+                    <p class="brand-subtitle">Clinical Decision Support System</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="system-status active" id="systemStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Backend Connected</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-layout">
+            <!-- Left Column: Input & Metadata -->
+            <section class="dashboard-panel panel-left">
+                <div class="panel-header">
+                    <h2><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg> 1. Specimen Upload</h2>
+                </div>
+                <div class="panel-content">
+                    <!-- Drop Zone -->
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="fileInput" accept="image/*,.tif,.tiff,.svs,.ndpi,.mrxs,.dcm" style="display: none;">
+                        <div class="upload-prompt">
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            </div>
+                            <h3>Upload H&E Tissue Patch / Slide</h3>
+                            <p>Drag and drop image here, or <span class="highlight-link">browse files</span></p>
+                            <span class="file-format-info">Supports JPEG, PNG, TIFF, SVS, NDPI, DICOM, etc.</span>
+                        </div>
+                        <div class="upload-preview-container" id="uploadPreviewContainer" style="display: none;">
+                            <img id="imagePreview" src="#" alt="Tissue preview" style="display: none;">
+                            <div id="genericFilePreview" class="generic-file-preview" style="display: none;">
+                                <div class="file-icon">
+                                    <svg viewBox="0 0 24 24" width="64" height="64" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                </div>
+                                <div class="file-details">
+                                    <span class="file-name" id="previewFileName">specimen.tiff</span>
+                                    <span class="file-size" id="previewFileSize">15.4 MB</span>
+                                </div>
+                            </div>
+                            <button class="btn-clear" id="btnClearImage" title="Remove image">
+                                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Case Information Form -->
+                    <div class="panel-section">
+                        <h3>Case Information</h3>
+                        <form id="caseForm" class="case-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="patientName">Patient Name/ID</label>
+                                    <input type="text" id="patientName" value="Anonymized Case #523" placeholder="Enter patient identifier">
+                                </div>
+                                <div class="form-group">
+                                    <label for="caseId">Accession / Case ID</label>
+                                    <input type="text" id="caseId" value="BC_2026_0523" placeholder="Enter case identifier">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pathologistName">Researcher / Student</label>
+                                    <input type="text" id="pathologistName" value="Ahamed Mohamed Mohamed Illiyas" placeholder="Enter researcher name">
+                                </div>
+                                <div class="form-group">
+                                    <label for="reportDate">Analysis Date</label>
+                                    <input type="date" id="reportDate">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Actions -->
+                    <button class="btn btn-primary btn-block" id="btnAnalyze" disabled>
+                        <span class="btn-text">Run Deep Learning Analysis</span>
+                        <div class="spinner" id="analyzeSpinner" style="display: none;"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Results & XAI -->
+            <section class="dashboard-panel panel-right">
+                <div class="panel-header">
+                    <h2><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg> 2. Diagnostic & Explainability Output</h2>
+                </div>
+                <div class="panel-content" id="resultsPlaceholder">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <svg viewBox="0 0 24 24" width="64" height="64" stroke="currentColor" stroke-width="1" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </div>
+                        <h3>No Active Analysis</h3>
+                        <p>Upload a histopathological tissue image and click "Run Deep Learning Analysis" to view predictions, cell activation maps, and generate reports.</p>
+                    </div>
+                </div>
+
+                <div class="panel-content" id="resultsContent" style="display: none;">
+                    <!-- Predictions Summary -->
+                    <div class="results-grid">
+                        <div class="card result-card" id="classificationCard">
+                            <span class="card-label">Classification Outcome</span>
+                            <div class="prediction-badge-container">
+                                <span class="prediction-badge" id="predictionOutcome">PENDING</span>
+                            </div>
+                            <div class="confidence-indicator">
+                                <div class="confidence-label">Confidence: <span id="confidenceText">0.0%</span></div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="confidenceBar"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card probabilities-card">
+                            <span class="card-label">Model Probability Distribution</span>
+                            <div class="probability-row">
+                                <span class="prob-name">Benign</span>
+                                <div class="prob-bar-wrapper">
+                                    <div class="prob-bar-fill benign-fill" id="probBenignBar" style="width: 0%"></div>
+                                </div>
+                                <span class="prob-value" id="probBenignText">0.0%</span>
+                            </div>
+                            <div class="probability-row">
+                                <span class="prob-name">Malignant</span>
+                                <div class="prob-bar-wrapper">
+                                    <div class="prob-bar-fill malignant-fill" id="probMalignantBar" style="width: 0%"></div>
+                                </div>
+                                <span class="prob-value" id="probMalignantText">0.0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grad-CAM Visualizer -->
+                    <div class="panel-section xai-section">
+                        <div class="section-header">
+                            <h3>Grad-CAM Explainable AI (XAI)</h3>
+                            <span class="badge badge-info">VGG19 layer: block5_conv4</span>
+                        </div>
+                        <p class="section-description">This heatmap identifies localized cell aggregates and patterns that contributed most to the model's classification decision.</p>
+                        
+                        <div class="xai-visualizer">
+                            <!-- Overlay Image Blend Container -->
+                            <div class="blend-container">
+                                <img id="xaiBaseImage" class="blend-image base" src="" alt="Base H&E Path">
+                                <img id="xaiOverlayImage" class="blend-image overlay" src="" alt="Grad-CAM Heatmap">
+                            </div>
+                            
+                            <!-- Opacity Slider Controls -->
+                            <div class="slider-control-card">
+                                <div class="slider-header">
+                                    <span class="slider-label">Grad-CAM Overlay Opacity</span>
+                                    <span class="slider-value" id="opacityValue">65%</span>
+                                </div>
+                                <div class="slider-row">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10z"></path></svg>
+                                    <input type="range" id="opacitySlider" min="0" max="100" value="65" class="range-slider">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10z"></path><path d="M12 2A15.3 15.3 0 0 0 8 12a15.3 15.3 0 0 0 4 10z"></path></svg>
+                                </div>
+                                <div class="visualizer-toggles">
+                                    <button class="btn-toggle" id="btnToggleBase">Original H&E</button>
+                                    <button class="btn-toggle active" id="btnToggleOverlay">Fused Overlay</button>
+                                    <button class="btn-toggle" id="btnToggleHeatmap">Pure Heatmap</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Findings Form (Report Builder) -->
+                    <div class="panel-section report-builder-section">
+                        <h3>Diagnostic Observations (For Report)</h3>
+                        <div class="observations-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cellDensity">Cellular Density Estimation</label>
+                                    <select id="cellDensity">
+                                        <option value="Normal">Normal / Sparsely Distributed</option>
+                                        <option value="Moderate">Moderate Aggregation</option>
+                                        <option value="High" selected>High Density (Atypical Clusters)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nuclearAtypia">Nuclear Pleomorphism / Atypia</label>
+                                    <select id="nuclearAtypia">
+                                        <option value="None/Mild">None to Mild (Uniform Nuclei)</option>
+                                        <option value="Moderate">Moderate (Varying Sizes, Clumped Chromatin)</option>
+                                        <option value="Severe" selected>Severe (Significant Pleomorphism, Visible Nucleoli)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="clinicalNotes">Clinical Interpretation / Notes</label>
+                                <textarea id="clinicalNotes" rows="3" placeholder="Enter findings, differential diagnosis, and recommended clinical actions."></textarea>
+                            </div>
+                            <button class="btn btn-secondary btn-block" id="btnGenerateReport">
+                                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                Generate Printable Clinical Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Printable Clinical Report Page (Hidden by default, shown during printing or in preview modal) -->
+    <div class="print-report-wrapper" id="printReportContainer" style="display: none;">
+        <div class="report-actions-bar">
+            <button class="btn btn-primary" id="btnPrintConfirm">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print Report to PDF
+            </button>
+            <button class="btn btn-secondary" id="btnReturnDashboard">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Back to Dashboard
+            </button>
+        </div>
+        
+        <div class="report-document" id="reportDocument">
+            <!-- Document Header -->
+            <header class="report-doc-header">
+                <div class="hospital-info">
+                    <h2>BREASTPATH CLINICAL LABS</h2>
+                    <p class="subtitle">Computational Pathology & Deep Learning Diagnostics</p>
+                    <p class="address">100 Research Parkway, Suite 500, Medical Center Plaza</p>
+                </div>
+                <div class="report-title-badge">
+                    <span class="report-badge-text">DIAGNOSTIC PATHOLOGY REPORT</span>
+                </div>
+            </header>
+
+            <hr class="report-divider">
+
+            <!-- Case Metadata -->
+            <section class="report-meta-section">
+                <table class="meta-table">
+                    <tr>
+                        <th>Patient Name/ID:</th>
+                        <td id="rptPatientName">Anonymized Case #523</td>
+                        <th>Accession / Case ID:</th>
+                        <td id="rptCaseId">BC_2026_0523</td>
+                    </tr>
+                    <tr>
+                        <th>Specimen Type:</th>
+                        <td>Breast Tissue Patch (H&E)</td>
+                        <th>Analysis Date:</th>
+                        <td id="rptDate">July 14, 2026</td>
+                    </tr>
+                    <tr>
+                        <th>Analyzing Model:</th>
+                        <td>VGG19 Convolutional Neural Network</td>
+                        <th>Researcher:</th>
+                        <td id="rptPathologist">Ahamed Mohamed Mohamed Illiyas</td>
+                    </tr>
+                </table>
+            </section>
+
+            <hr class="report-divider">
+
+            <!-- Diagnostic Summary -->
+            <section class="report-section">
+                <h3 class="section-title">Diagnostic Classification</h3>
+                <div class="report-diagnosis-box" id="rptDiagnosisBox">
+                    <div class="diag-label">CONCORDANT DL CLASSIFICATION:</div>
+                    <div class="diag-value" id="rptDiagnosisOutcome">MALIGNANT (98.0% Probability)</div>
+                </div>
+                
+                <table class="prob-table">
+                    <thead>
+                        <tr>
+                            <th>Classification Class</th>
+                            <th>Calculated Probability Score</th>
+                            <th>Threshold Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Malignant (Invasive / Epithelial Proliferation)</td>
+                            <td id="rptMalignantProb">98.0%</td>
+                            <td>&ge; 50% Positive Classification</td>
+                        </tr>
+                        <tr>
+                            <td>Benign (Normal / Hyperplastic Stroma & Lobules)</td>
+                            <td id="rptBenignProb">2.0%</td>
+                            <td>&lt; 50% Negative Classification</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Imaging & XAI Findings -->
+            <section class="report-section page-break-before">
+                <h3 class="section-title">Microscopic Specimen & Explainable AI (XAI) Overlay</h3>
+                <p class="section-text">The following images depict the original H&E stained histopathological image and the matching <b>Grad-CAM transparent activation map</b>. The red-hot gradients highlight cellular regions of maximum neural network activation, demonstrating where the VGG19 deep learning model localized visual features to determine its classification outcome.</p>
+                
+                <div class="report-images-container">
+                    <div class="report-image-box">
+                        <img id="rptImageOriginal" src="" alt="Original specimen H&E">
+                        <div class="image-caption">Figure 1a: Raw Histopathological Image (H&E, 40x magnification equivalent)</div>
+                    </div>
+                    <div class="report-image-box">
+                        <div class="report-blend-wrapper">
+                            <img id="rptImageBlendBase" src="" alt="Specimen Base">
+                            <img id="rptImageBlendHeatmap" class="report-blend-heatmap" src="" alt="Grad-CAM Overlay">
+                        </div>
+                        <div class="image-caption">Figure 1b: Fused Grad-CAM Heatmap Overlay (VGG19 Layer: block5_conv4)</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diagnostic Observations -->
+            <section class="report-section">
+                <h3 class="section-title">Morphological Findings & Clinical Observations</h3>
+                <table class="findings-table">
+                    <tr>
+                        <th>Cellular Density:</th>
+                        <td id="rptCellDensity">High Density (Atypical Clusters)</td>
+                    </tr>
+                    <tr>
+                        <th>Nuclear Pleomorphism / Atypia:</th>
+                        <td id="rptNuclearAtypia">Severe (Significant Pleomorphism, Visible Nucleoli)</td>
+                    </tr>
+                    <tr id="rptNotesRow">
+                        <th>Researcher Notes:</th>
+                        <td><p id="rptNotesText">Dense nucleated sheet of atypical epithelial cells with hyperchromatic clusters. The neural network highlights these regions as high-risk, consistent with malignant neoplastic cellular growth.</p></td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Signatures -->
+            <footer class="report-footer">
+                <div class="disclaimer">
+                    <p><b>Clinical Interpretation Disclaimer:</b> This report is generated by a deep-learning decision support system. It is designed to assist, not replace, certified pathologist examinations. Clinical correlation, including immunohistochemistry (IHC) or genomic profiling if indicated, is recommended.</p>
+                </div>
+                <div class="signature-block">
+                    <div class="signature-line-wrapper">
+                        <!-- Electronic signature slot -->
+                        <div class="signature-image-container">
+                            <!-- In a production app, an image of the signature would be loaded here. -->
+                            <div class="signature-placeholder-text">A.M.M. Illiyas</div>
+                        </div>
+                        <hr class="sig-line">
+                        <p class="signee-name">Ahamed Mohamed Mohamed Illiyas</p>
+                        <p class="signee-title">Research Student</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Main Client Script -->
+    <script src="app.js"></script>
+</body>
+</html>
