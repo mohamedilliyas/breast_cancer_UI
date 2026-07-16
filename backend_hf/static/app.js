@@ -238,17 +238,26 @@ document.addEventListener("DOMContentLoaded", () => {
         const isSample = fileName.includes("ibcmucinous3") || fileName.includes("sample") || selectedFile.isSampleFallback;
         
         if (isSample) {
-            // Instantly run simulation for the sample presentation slide to prevent any network latency/timeouts
-            try {
-                await runClientSimulation(selectedFile);
-            } catch (simError) {
-                console.error("Simulation failed:", simError);
-            }
-            analyzeSpinner.style.display = "none";
-            btnAnalyze.querySelector(".btn-text").textContent = "Run Deep Learning Analysis";
-            btnAnalyze.disabled = false;
+            // Instantly show mock results for the sample presentation slide
+            const mockResult = {
+                "prediction": "malignant",
+                "confidence": 0.936,
+                "probabilities": {
+                    "benign": 0.064,
+                    "malignant": 0.936
+                },
+                "heatmap": "sample_gradcam.png",
+                "original": "sample.jpg"
+            };
+            predictionResult = mockResult;
+            displayResults(mockResult);
             return;
         }
+
+        // Set Loading State
+        btnAnalyze.disabled = true;
+        analyzeSpinner.style.display = "inline-block";
+        btnAnalyze.querySelector(".btn-text").textContent = "Analyzing Specimen Patch...";
 
         const formData = new FormData();
         formData.append("file", selectedFile);
