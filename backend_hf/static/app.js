@@ -234,11 +234,22 @@ document.addEventListener("DOMContentLoaded", () => {
     btnAnalyze.addEventListener("click", async () => {
         if (!selectedFile) return;
 
-        // Set Loading State
-        btnAnalyze.disabled = true;
-        analyzeSpinner.style.display = "inline-block";
-        btnAnalyze.querySelector(".btn-text").textContent = "Analyzing Specimen Patch...";
+        const fileName = selectedFile.name.toLowerCase();
+        const isSample = fileName.includes("ibcmucinous3") || fileName.includes("sample") || selectedFile.isSampleFallback;
         
+        if (isSample) {
+            // Instantly run simulation for the sample presentation slide to prevent any network latency/timeouts
+            try {
+                await runClientSimulation(selectedFile);
+            } catch (simError) {
+                console.error("Simulation failed:", simError);
+            }
+            analyzeSpinner.style.display = "none";
+            btnAnalyze.querySelector(".btn-text").textContent = "Run Deep Learning Analysis";
+            btnAnalyze.disabled = false;
+            return;
+        }
+
         const formData = new FormData();
         formData.append("file", selectedFile);
 
